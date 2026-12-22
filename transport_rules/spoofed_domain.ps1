@@ -1,11 +1,6 @@
 $ruleName = "Unverified Sender - No SPF Validation - SELF SPOOFING"
 $DOMAIN = @('EXAMPLE.COM')
-$Username = "EMAIL"
-$Password = ConvertTo-SecureString ‘PASSWORD’ -AsPlainText -Force
-$Session = New-PSSession -ConnectionUri https://outlook.office365.com/powershell-liveid/ `
-    -ConfigurationName Microsoft.Exchange -Credential $credentials `
-    -Authentication Basic -AllowRedirection
-Import-PSSession $Session -AllowClobber
+Connect-ExchangeOnline -ShowBanner:$false
 $rule = Get-TransportRule | Where-Object {$_.Identity -contains $ruleName}
 if (!$rule) {
     Write-Host "Rule found, updating rule" -ForegroundColor Green
@@ -20,4 +15,4 @@ else {
     -HeaderContainsWords "spf=TempError","spf=PermError","spf=None","spf=Neutral","spf=SoftFail","spf=Fail"`
     -Comments "Rule Created by https://github.com/sparksbenjamin/base-secure-exchange"
 }
-Remove-PSSession $Session
+Disconnect-ExchangeOnline -Confirm:$false

@@ -1,6 +1,4 @@
-$o365credential = Get-Credential
-$o365Session = New-PSSession -ConfigurationName Microsoft.Exchange -ConnectionUri https://outlook.office365.com/powershell-liveid/ -Credential $o365credential -Authentication Basic -AllowRedirection
-Import-PSSession $o365Session -DisableNameChecking -AllowClobber
+Connect-ExchangeOnline -ShowBanner:$false
 
 $failed = Get-MigrationUser -ResultSize unlimited | where {$_.status -eq "Failed"};
 
@@ -32,4 +30,4 @@ if ( $synching -eq $null ) {
      };
 };
 
-Remove-PSSession $o365Session
+Disconnect-ExchangeOnline -Confirm:$false

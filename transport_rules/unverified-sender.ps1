@@ -1,20 +1,13 @@
 # Configuration
 $ruleName = "Unverified Sender - Failed SPF/DMARC"
 $spamScoreIncrement = 6  # Adjust this value (1-9) based on desired strictness
-$Username = "EMAIL"
-$Password = ConvertTo-SecureString 'PASSWORD' -AsPlainText -Force
-$credentials = New-Object System.Management.Automation.PSCredential ($Username, $Password)
 
 # Spam Score Reference:
 # SCL 5-6 = Spam folder
 # SCL 7-8 = Quarantine (with default settings)
 # SCL 9 = High confidence spam / Delete (with aggressive settings)
 
-$Session = New-PSSession -ConnectionUri https://outlook.office365.com/powershell-liveid/ `
-    -ConfigurationName Microsoft.Exchange -Credential $credentials `
-    -Authentication Basic -AllowRedirection
-
-Import-PSSession $Session -AllowClobber
+Connect-ExchangeOnline -ShowBanner:$false
 
 # Optional: Audit current connectors for TreatMessagesAsInternal
 Write-Host "`nAuditing Inbound Connectors..." -ForegroundColor Cyan
@@ -52,4 +45,4 @@ Write-Host "  Spam Score Increment: $spamScoreIncrement" -ForegroundColor Yellow
 Write-Host "  Scope: ALL SENDERS (compensates for MS 'misconfiguration')" -ForegroundColor Yellow
 Write-Host "  MS Support Status: 'Working as designed' (2021)" -ForegroundColor DarkGray
 
-Remove-PSSession $Session
+Disconnect-ExchangeOnline -Confirm:$false
